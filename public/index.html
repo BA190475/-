@@ -1,0 +1,521 @@
+﻿<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>二手相机智能推荐</title><style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f5f7;--surface:#fff;--border:#e2e5ea;--text:#1a1c22;--text2:#5e6573;--text3:#8a919f;--accent:#2563eb;--accent-h:#1d4ed8;--accent-l:#eef2ff;--accent-s:#dbe5ff;--green:#16a34a;--green-bg:#f0fdf4;--orange:#ea580c;--purple:#7c3aed;--purple-bg:#f5f3ff;--red:#dc2626;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--shadow-lg:0 4px 12px rgba(0,0,0,.08)}
+html{font-size:15px}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.header h1{font-size:16px;font-weight:600}.header .tag{font-size:10px;background:var(--accent-l);color:var(--accent);padding:2px 8px;border-radius:999px;font-weight:500}.header .badge{font-size:10px;background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:999px;font-weight:500}.header .store-badge{font-size:10px;background:#e8f5e9;color:#2e7d32;padding:2px 8px;border-radius:999px;font-weight:500;cursor:pointer;transition:background .12s}.header .store-badge:hover{background:#c8e6c9}
+.main{flex:1;max-width:860px;width:100%;margin:0 auto;padding:20px 16px 36px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.budget-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slider-wrap{flex:1;min-width:140px}
+.slider-wrap input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:var(--border);outline:none}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.slider-wrap input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid #fff}
+.num-input{display:flex;align-items:center;gap:2px}
+.num-input .sym{font-weight:600;color:var(--text2);font-size:14px}
+.num-input input[type=number]{width:80px;padding:6px 6px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-weight:600;text-align:right;outline:none;transition:border-color .15s}
+.num-input input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-s)}
+.num-input input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{padding:2px 10px;border:1px solid var(--border);border-radius:999px;font-size:11px;background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .12s}
+.chips button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-l)}
+.chips button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.need-text textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;resize:vertical;min-height:50px;outline:none;line-height:1.5;transition:border-color .15s}
+.need-text textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-s)}
+.actions{display:flex;gap:6px}
+.actions button{padding:8px 20px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .12s,transform .08s;white-space:nowrap}
+.actions button:active{transform:scale(.97)}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:var(--accent-h)}.btn-p:disabled{background:var(--text3);cursor:not-allowed}
+.btn-s{background:var(--bg);color:var(--text2);border:1px solid var(--border)!important}.btn-s:hover{background:var(--border)}
+.btn-g{background:#e8f5e9;color:#2e7d32;border:1px solid #c8e6c9!important}.btn-g:hover{background:#c8e6c9}
+/* Store panel */
+.store-panel{display:none;margin-top:-8px}.store-panel.open{display:block}
+.store-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.store-form .full{grid-column:1/-1}
+.store-form input,.store-form select{padding:6px 8px;border:1px solid var(--border);border-radius:5px;font-size:13px;font-family:inherit;outline:none}
+.store-form input:focus,.store-form select:focus{border-color:var(--accent)}
+.store-list{display:flex;flex-direction:column;gap:6px}
+.store-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-radius:6px;font-size:13px}
+.store-item .info{flex:1;min-width:0}
+.store-item .info .nm{font-weight:600;color:var(--text)}
+.store-item .info .dt{font-size:12px;color:var(--text3);margin-top:2px}
+.store-item .del{cursor:pointer;color:var(--text3);padding:4px;line-height:1;font-size:16px;transition:color .12s;background:none;border:none;font-family:inherit}
+.store-item .del:hover{color:var(--red)}
+.store-empty{padding:20px;text-align:center;color:var(--text3);font-size:13px}
+.store-count{font-size:12px;color:var(--text3);margin-left:auto}
+/* Loading */
+.loading{display:none;flex-direction:column;align-items:center;gap:10px;padding:40px 20px;text-align:center}
+.loading.show{display:flex}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading p{font-size:13px;color:var(--text2)}.loading .hint{font-size:12px;color:var(--text3)}
+.notice{display:none;align-items:center;gap:8px;padding:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:12px;color:#92400e}.notice.show{display:flex}
+.error{display:none;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;font-size:13px;color:var(--red)}.error.show{display:block}
+/* Results */
+.results{display:none;flex-direction:column;gap:14px}.results.show{display:flex}
+.result-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.result-header .count{font-size:13px;color:var(--text2)}.result-header .count strong{color:var(--text)}
+.section-label{font-size:13px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px;padding:8px 0 4px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+
+.cam-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);position:relative;transition:box-shadow .15s}
+.cam-card:hover{box-shadow:var(--shadow-lg)}
+.cam-img{width:100%;height:180px;overflow:hidden;background:#f0f0f0}
+.cam-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.cam-card:hover .cam-img img{transform:scale(1.05)}
+.cam-img .img-fallback{width:100%;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:28px;font-weight:700}
+.cam-img .img-fallback small{font-size:12px;font-weight:400;margin-top:4px;opacity:.8}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 12px 4px}
+.nm{flex:1}
+.b{font-weight:700;font-size:14px;margin-right:4px}
+.b-佳能{color:#1a73e8}.b-索尼{color:#222}.b-尼康{color:#b8961e}.b-富士{color:#8b4513}.b-松下{color:#2e8b57}.b-奥林巴斯{color:#6a0dad}.b-徕卡{color:#8b0000}.b-手机{color:#666}
+.sub{font-size:11px;color:var(--text2);margin-top:1px}
+.p{text-align:right;flex-shrink:0}
+.p .num{font-size:18px;font-weight:700;color:var(--accent)}
+.p small{display:block;font-size:10px;color:var(--text3);font-weight:400}
+.specs-bar{display:flex;gap:0;padding:0 12px;margin:8px 0;border-top:1px solid var(--border)}
+.spec-item{flex:1;text-align:center;padding:6px 2px;font-size:11px;color:var(--text2);border-right:1px solid var(--border)}
+.spec-item:last-child{border:none}
+.spec-item .sv{font-weight:600;color:var(--text);font-size:12px;display:block}
+.desc{padding:0 12px 6px;font-size:12px;color:var(--text2);line-height:1.4}
+.pl{padding:4px 12px 8px;display:flex;gap:4px;flex-wrap:wrap}
+.pro{font-size:11px;color:var(--green);background:var(--green-bg);padding:2px 8px;border-radius:4px}
+.con{font-size:11px;color:var(--red);background:#fef2f2;padding:2px 8px;border-radius:4px}
+.scenes{display:flex;gap:3px;flex-wrap:wrap;padding:0 12px 10px}
+.scenes span{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--accent-l);color:var(--accent)}
+.pk-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-lg);margin-top:12px}
+.pk-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pk-header h3{font-size:14px}
+.pk-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.pk-card{border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.pk-card .pk-b{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;color:#fff}
+.pk-card .pk-m{font-size:14px;font-weight:600;margin:6px 0}
+.pk-card .pk-p{font-size:16px;font-weight:700;color:var(--accent)}
+.pk-card .pk-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;border-bottom:1px solid var(--border)}
+.pk-card .pk-row:last-child{border:none}
+.pk-card .pk-l{color:var(--text2)}
+.pk-card .pk-v{font-weight:500}
+.pk-v.better{color:var(--green)}
+.pk-tag{display:inline-block;font-size:10px;background:var(--accent-l);color:var(--accent);padding:1px 6px;border-radius:4px;margin-left:4px;cursor:pointer}
+.pk-tag.active{background:var(--accent);color:#fff}
+.cam-card .pk-check{position:absolute;top:8px;right:8px;width:20px;height:20px;border:2px solid var(--border);border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;background:#fff;z-index:2}
+.cam-card .pk-check.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.lens-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:12px}
+.lens-select{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.lens-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lens-card{padding:10px 12px;background:var(--bg);border-radius:6px;font-size:13px}
+.lens-card .lm{font-weight:600}
+.lens-card .ld{font-size:11px;color:var(--text2);margin-top:2px}
+.lens-card .lp{font-size:14px;font-weight:700;color:var(--accent);margin-top:4px}
+.lens-empty{grid-column:1/-1;text-align:center;padding:20px;color:var(--text3);font-size:13px}
+</style></head><body>
+<header class="header">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+  <h1>二手相机智能推荐</h1>
+  <span class="tag">行情 v2</span>
+  </header>
+<main class="main">
+<div class="card" style="padding:16px">
+  <label style="font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:5px;margin-bottom:10px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+    你的预算
+  </label>
+  <div class="budget-row">
+    <div class="slider-wrap"><input type="range" id="bS" min="500" max="30000" step="100" value="8000"></div>
+    <div class="num-input"><span class="sym">¥</span><input type="number" id="bI" value="8000" min="500" max="99999" step="100"></div>
+  </div>
+  <div class="chips" id="chips" style="margin-top:8px">
+    <button data-v="1500">≤1500</button><button data-v="3000">3千</button><button data-v="5000">5千</button>
+    <button data-v="8000" class="active">8千</button><button data-v="12000">1万2</button><button data-v="20000">2万</button><button data-v="30000">不限</button>
+  </div>
+  <label style="font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:5px;margin:10px 0 6px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    需求描述（可选）
+  </label>
+  <div class="need-text"><textarea id="need" rows="2" placeholder="比如：拍人像为主、偶尔旅拍、轻便一些、要有防抖…"></textarea></div>
+  <div class="actions" style="margin-top:10px">
+    <button class="btn-p" id="searchBtn">开始推荐</button>
+    <button class="btn-s" id="clearBtn">重置</button>
+  
+      <button class="btn-s" id="toggleFilterBtn">🔍 筛选</button></div>
+
+
+  <div class="card" id="filterCard" style="display:none">
+    <h3>🔍 高级筛选</h3>
+    <div class="filter-section">
+      <div class="filter-label">品牌</div>
+      <div class="chip-group" id="filterBrand">
+        <button data-v="佳能">佳能</button>
+        <button data-v="索尼">索尼</button>
+        <button data-v="尼康">尼康</button>
+        <button data-v="富士">富士</button>
+        <button data-v="松下">松下</button>
+        <button data-v="奥林巴斯">奥林巴斯</button>
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-label">相机类型</div>
+      <div class="chip-group" id="filterType">
+        <button data-v="微单">微单</button>
+        <button data-v="单反">单反</button>
+        <button data-v="便携相机">便携相机</button>
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-label">画幅</div>
+      <div class="chip-group" id="filterSensor">
+        <button data-v="全画幅">全画幅</button>
+        <button data-v="APS-C">APS-C</button>
+        <button data-v="M4/3">M4/3</button>
+      </div>
+    </div>
+    <div class="filter-section" style="border:none;margin:0">
+      <div class="filter-label">用途场景</div>
+      <div class="chip-group" id="filterScenario">
+        <button data-v="人像">人像</button>
+        <button data-v="风光">风光</button>
+        <button data-v="街拍">街拍</button>
+        <button data-v="旅行">旅行</button>
+        <button data-v="视频">视频</button>
+        <button data-v="Vlog">Vlog</button>
+        <button data-v="运动">运动</button>
+        <button data-v="婚礼">婚礼</button>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn-s" id="clearFilterBtn">清除筛选</button>
+    </div>
+  </div>
+  <!-- Store panel -->
+  
+<div class="loading" id="loading"><div class="spinner"></div><p>正在分析行情…</p><span class="hint">AI 正在匹配最合适的机型</span></div>
+<div class="notice" id="notice"></div>
+<div class="error" id="error"></div>
+
+<div class="results" id="results">
+  <div class="result-header"><span class="count">共找到 <strong id="resultCount">0</strong> 款推荐</span></div>
+<div class="ad-card">
+  <div class="ad-icon">📷</div>
+  <div class="ad-body">
+    <div class="ad-title">闲鱼店铺：广东相机精选仓</div>
+    <div class="ad-line"><span class="ad-label">微信号</span><span class="ad-value">BABA-MCY</span><button class="ad-copy" onclick="copyWechat()">复制</button></div>
+    <div class="ad-desc">专注二手相机 · 靠谱成色 · 售后无忧</div>
+  </div>
+</div>
+
+  <div class="section-label" style="margin-top:12px" id="lensLabel">🔗 镜头搭配推荐</div>
+  <div class="lens-panel" id="lensPanel"><div class="lens-select" style="position:relative"><span>选择机身：</span><input type="text" id="lensBodyInput" placeholder="如 6D / A7M3 / XT30（支持模糊搜索）" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;outline:none"><div id="lensSuggest" class="lens-suggest" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:100;background:#fff;border:1px solid var(--border);border-radius:6px;max-height:200px;overflow-y:auto;box-shadow:var(--shadow-lg)"></div><button class="btn-p" id="lensSearchBtn" style="padding:6px 16px">推荐镜头</button></div><div class="lens-list" id="lensList"><div class="lens-empty">输入机身型号，查看推荐的二手镜头</div></div></div>
+  <div class="section-label" id="aiLabel">🤖 AI 行情推荐 <button class="btn-s" id="pkBtn" style="margin-left:auto;font-size:11px;padding:2px 10px;display:none">⚡ PK 对比</button></div>
+  <div class="card-grid" id="aiGrid"></div>
+</div>
+  <!-- PK 对比面板 -->
+  <div class="pk-panel" id="pkPanel" style="display:none">
+    <div class="pk-header"><h3>⚡ 相机 PK 对比</h3><button class="btn-s" id="pkCloseBtn" style="font-size:11px">✕ 关闭</button></div>
+    <div class="pk-grid" id="pkGrid"></div>
+  </div>
+</main>
+<footer class="footer">数据来源：综合二手市场行情 · 经 AI 智能分析 · 价格仅供参考</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const bS=document.getElementById('bS'),bI=document.getElementById('bI'),chips=document.querySelectorAll('#chips button');
+  const need=document.getElementById('need'),searchBtn=document.getElementById('searchBtn'),clearBtn=document.getElementById('clearBtn');
+  const loading=document.getElementById('loading'),results=document.getElementById('results'),aiGrid=document.getElementById('aiGrid');
+  const resultCount=document.getElementById('resultCount'),notice=document.getElementById('notice'),error=document.getElementById('error');
+  const aiLabel=document.getElementById('aiLabel');
+  const filterCard=document.getElementById('filterCard');
+  const toggleFilterBtn=document.getElementById('toggleFilterBtn');
+  const clearFilterBtn=document.getElementById('clearFilterBtn');
+  const filterGroups=['filterBrand','filterType','filterSensor','filterScenario'];
+
+  if (toggleFilterBtn && filterCard) {
+    toggleFilterBtn.addEventListener('click',function(){
+      filterCard.style.display=filterCard.style.display==='none'?'block':'none';
+      toggleFilterBtn.textContent=filterCard.style.display==='block'?'✕ 收起筛选':'🔍 筛选';
+    });
+  }
+  if (clearFilterBtn) {
+    clearFilterBtn.addEventListener('click',function(){
+      filterGroups.forEach(function(id){
+        document.querySelectorAll('#'+id+' button').forEach(function(b){b.classList.remove('active');});
+      });
+    });
+  }
+
+  function getFilters(){
+    var brands=[],types=[],sensors=[],scenarios=[];
+    document.querySelectorAll('#filterBrand button.active').forEach(function(b){brands.push(b.dataset.v);});
+    document.querySelectorAll('#filterType button.active').forEach(function(b){types.push(b.dataset.v);});
+    document.querySelectorAll('#filterSensor button.active').forEach(function(b){sensors.push(b.dataset.v);});
+    document.querySelectorAll('#filterScenario button.active').forEach(function(b){scenarios.push(b.dataset.v);});
+    return {brands:brands,types:types,sensors:sensors,scenarios:scenarios};
+  }
+
+  filterGroups.forEach(function(id){
+    document.querySelectorAll('#'+id+' button').forEach(function(b){
+      b.addEventListener('click',function(){b.classList.toggle('active');});
+    });
+  });
+
+  if (bS && bI) {
+    bS.addEventListener('input',function(){bI.value=bS.value;clearActive();});
+    bI.addEventListener('input',function(){var v=parseInt(bI.value,10)||500;v=Math.min(Math.max(v,500),99999);bS.value=v;clearActive();});
+  }
+  function clearActive(){chips.forEach(function(b){b.classList.remove('active');});}
+  chips.forEach(function(b){
+    b.addEventListener('click',function(){
+      chips.forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active');
+      if (bS) bS.value=b.dataset.v;
+      if (bI) bI.value=b.dataset.v;
+    });
+  });
+
+  if (clearBtn && bS && bI && need) {
+    clearBtn.addEventListener('click',function(){
+      bS.value=8000;bI.value=8000;need.value='';
+      chips.forEach(function(b){b.classList.remove('active');});
+      var d8000=document.querySelector('[data-v="8000"]');
+      if (d8000) d8000.classList.add('active');
+      if (results) results.classList.remove('show');
+      if (loading) loading.classList.remove('show');
+      if (notice) notice.classList.remove('show');
+      if (error) error.classList.remove('show');
+    });
+  }
+
+  var BC={佳能:'b-佳能',索尼:'b-索尼',尼康:'b-尼康',富士:'b-富士',松下:'b-松下',奥林巴斯:'b-奥林巴斯',徕卡:'b-徕卡',手机:'b-手机'};
+  var SC={人像:'s-人像',风光:'s-风光',街拍:'s-街拍',运动:'s-运动',vlog:'s-vlog',工作室:'s-工作室',旅行:'s-旅行',婚礼:'s-婚礼',日常:'s-日常',视频:'s-视频',生态:'s-生态',商业:'s-商业',建筑:'s-建筑',新闻:'s-新闻',收藏:'s-收藏',学习:'s-学习'};
+
+  function cardHtml(c){
+    var bc=BC[c.brand]||'';
+    var specBar='<div class="specs-bar">'+
+      (c.sensor?'<div class="spec-item"><span class="sv">'+(c.sensor||'-')+'</span>画幅</div>':'')+
+      (c.mp?'<div class="spec-item"><span class="sv">'+c.mp+'MP</span>像素</div>':'')+
+      (c.weight?'<div class="spec-item"><span class="sv">'+c.weight+'g</span>重量</div>':'')+
+      (c.type?'<div class="spec-item"><span class="sv">'+c.type+'</span>类型</div>':'')+
+    '</div>';
+    var pros=(c.pros||[]).map(function(p){return '<span class="pro">✓ '+p+'</span>';}).join('');
+    var cons=(c.cons||[]).map(function(p){return '<span class="con">✗ '+p+'</span>';}).join('');
+    var scns=(c.scenarios||[]).map(function(s){return '<span>'+(SC[s]||s)+'</span>';}).join('');
+    var imgId=c.id||Math.floor(Math.random()*1000);
+    var imgHtml='<div class="cam-img"><img src="https://source.unsplash.com/400x300/?'+encodeURIComponent(c.brand+' '+c.model)+',camera" alt="'+c.brand+' '+c.model+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=\"img-fallback\"><span>'+c.brand[0]+'</span><small>'+c.model+'</small></div>\'"></div>';
+    return '<div class="cam-card">'+imgHtml+'<div class="hd"><div class="nm"><span class="b '+bc+'">'+c.brand+'</span>'+c.model+'</div><div class="p"><span class="num">¥'+(c.price||0).toLocaleString()+'</span><small>参考成交价</small></div></div>'+specBar+(c.desc?'<div class="desc">'+c.desc+'</div>':'')+'<div class="pl">'+pros+cons+'</div>'+(scns?'<div class="scenes">'+scns+'</div>':'')+'</div>';
+  }
+
+  var pkItems=[];
+function render(cameras){
+  pkItems=[];
+    if (resultCount) resultCount.textContent=(cameras||[]).length;
+    if (cameras&&cameras.length&&aiLabel&&aiGrid){
+      aiLabel.style.display='flex';
+      aiGrid.innerHTML=cameras.map(function(c){return '<div style="position:relative">'+cardHtml(c)+(pkItems.length<3||pkItems.includes(c.id)?'<div class="pk-check '+(pkItems.includes(c.id)?'checked':'')+'" data-id="'+c.id+'" onclick="togglePK('+c.id+')">'+(pkItems.includes(c.id)?'✓':'')+'</div>':'')+'</div>';}).join('');
+    } else if (aiGrid) {
+      aiGrid.innerHTML='<div style="grid-column:1/-1;padding:40px 20px;text-align:center;color:var(--text3)"><p>暂无匹配结果</p></div>';
+    }
+  }
+
+  if (searchBtn) {
+    searchBtn.addEventListener('click',doSearch);
+  }
+  if (need) {
+    need.addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doSearch();}
+    });
+  }
+
+  // PK 选择切换
+function togglePK(id){
+  var idx=pkItems.indexOf(id);
+  if(idx>-1){pkItems.splice(idx,1);}
+  else if(pkItems.length<3){pkItems.push(id);}
+  document.querySelector(".pk-check[data-id='"+id+"']")?.classList.toggle('checked');
+  var btn=document.getElementById('pkBtn');
+  if(btn)btn.style.display=pkItems.length>=2?'':'none';
+}
+
+async function doSearch(){
+    if (!bS || !need) return;
+    var budget=parseInt(bS.value,10);var desc=need.value.trim();
+    if (results) results.classList.remove('show');
+    if (error) error.classList.remove('show');
+    if (notice) notice.classList.remove('show');
+    if (loading) loading.classList.add('show');
+    if (searchBtn){searchBtn.disabled=true;searchBtn.textContent='分析中…';}
+    try{
+      var filters=getFilters();
+      var r=await fetch('/api/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({budget:budget,description:desc,brands:filters.brands,types:filters.types,sensors:filters.sensors,scenarios:filters.scenarios})});
+      var d=await r.json();
+      if(d.fallback&&notice){notice.textContent='AI服务不可用';notice.classList.add('show');}
+      if(d.cameras){render(d.cameras);if(results)results.classList.add('show');}
+      else if(error){error.textContent='暂无匹配结果';error.classList.add('show');}
+    }catch(e){if(error){error.textContent='请求失败，请检查网络';error.classList.add('show');}}
+    finally{if(loading)loading.classList.remove('show');if(searchBtn){searchBtn.disabled=false;searchBtn.textContent='开始推荐';}}
+  }
+
+  
+  // PK 对比按钮事件
+  var pkBtn=document.getElementById('pkBtn');
+  var pkPanel=document.getElementById('pkPanel');
+  var pkGrid=document.getElementById('pkGrid');
+  var pkCloseBtn=document.getElementById('pkCloseBtn');
+  if(pkBtn)pkBtn.addEventListener('click',function(){
+    if(pkItems.length<2)return;
+    // 获取当前推荐列表中的选中相机
+    var selected=[];
+    document.querySelectorAll('.cam-card').forEach(function(card,idx){
+      var check=card.parentElement.querySelector('.pk-check');
+      if(check&&check.classList.contains('checked')){
+        // 从 aiGrid 中找数据 - 简单的做法：通过 DOM 提取
+        var nm=card.querySelector('.nm');
+        var p=card.querySelector('.p');
+        var tags=card.querySelectorAll('.tags span');
+        if(nm&&p){
+          var brand=(nm.querySelector('.b')||{}).textContent||'';
+          var model=nm.childNodes[1]?.textContent?.split('单反')[0]?.split('微单')[0]?.trim()||'';
+          var price=(p.textContent||'').replace(/[^0-9]/g,'');
+          selected.push({
+            brand:brand.replace(/入门|准专业/g,'').trim(),
+            model:model,
+            price:parseInt(price)||0,
+            mp:tags[0]?.textContent||'-',
+            weight:tags[1]?.textContent||'-',
+            sensor:tags[2]?.textContent||'-'
+          });
+        }
+      }
+    });
+    if(selected.length<2)return;
+    // 渲染PK面板
+    pkGrid.innerHTML=selected.map(function(c,i){
+      var bc={'佳能':'#1a73e8','索尼':'#333','尼康':'#daa520','富士':'#8b4513','松下':'#2e8b57','奥林巴斯':'#6a0dad','徕卡':'#8b0000'};
+      return '<div class="pk-card"><div class="pk-b" style="background:'+(bc[c.brand]||'#666')+'">'+c.brand+'</div><div class="pk-m">'+c.model+'</div><div class="pk-p">¥'+c.price.toLocaleString()+'</div><div class="pk-row"><span class="pk-l">画幅</span><span class="pk-v">'+(c.sensor||'-')+'</span></div><div class="pk-row"><span class="pk-l">像素</span><span class="pk-v">'+(c.mp||'-')+'</span></div><div class="pk-row"><span class="pk-l">重量</span><span class="pk-v">'+(c.weight||'-')+'</span></div></div>';
+    }).join('');
+    pkPanel.style.display='block';
+    pkPanel.scrollIntoView({behavior:'smooth'});
+  });
+  if(pkCloseBtn)pkCloseBtn.addEventListener('click',function(){pkPanel.style.display='none';});
+
+  // 镜头推荐
+  var lensSearchBtn=document.getElementById('lensSearchBtn');
+  var lensBodyInput=document.getElementById('lensBodyInput');
+  var lensList=document.getElementById('lensList');
+  var lensSuggest=document.getElementById('lensSuggest');
+  var suggestTimer=null;
+  
+  var bodyCandidates=[
+    {label:'6D',brand:'佳能'},{label:'5D4',brand:'佳能'},{label:'R5',brand:'佳能'},{label:'R6',brand:'佳能'},{label:'R8',brand:'佳能'},{label:'R50',brand:'佳能'},{label:'M50',brand:'佳能'},
+    {label:'A7M3',brand:'索尼'},{label:'A7M4',brand:'索尼'},{label:'A7C',brand:'索尼'},{label:'A6400',brand:'索尼'},{label:'A6000',brand:'索尼'},{label:'A6700',brand:'索尼'},{label:'ZV-E10',brand:'索尼'},
+    {label:'Z5',brand:'尼康'},{label:'Z6',brand:'尼康'},{label:'Z7',brand:'尼康'},{label:'ZF',brand:'尼康'},{label:'Z50',brand:'尼康'},{label:'D750',brand:'尼康'},{label:'D850',brand:'尼康'},
+    {label:'XT30',brand:'富士'},{label:'XT5',brand:'富士'},{label:'X100V',brand:'富士'},{label:'XS10',brand:'富士'},{label:'XS20',brand:'富士'},{label:'XE4',brand:'富士'},
+    {label:'S5',brand:'松下'},{label:'S5 II',brand:'松下'},{label:'GH6',brand:'松下'},
+    {label:'OM-1',brand:'奥林巴斯'},{label:'OM-5',brand:'奥林巴斯'},
+    {label:'Q3',brand:'徕卡'},{label:'M11',brand:'徕卡'}
+  ];
+
+  function filterCandidates(input){
+    var s=input.toUpperCase().replace(/[\s-]/g,'');
+    if(!s)return[];
+    return bodyCandidates.filter(function(c){
+      var k=c.label.toUpperCase().replace(/[\s-]/g,'');
+      var b=c.brand.toUpperCase().replace(/[\s-]/g,'');
+      return k.indexOf(s)!==-1||b.indexOf(s)!==-1;
+    }).slice(0,8);
+  }
+
+  function showSuggest(items){
+    if(!lensSuggest)return;
+    if(!items.length){lensSuggest.style.display='none';return;}
+    lensSuggest.innerHTML=items.map(function(c){
+      return '<div class="suggest-item" data-brand="'+c.brand+'" data-label="'+c.label+'" style="padding:6px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">'+
+        '<span>'+c.label+'</span><span style="color:var(--text3);font-size:11px">'+c.brand+'</span></div>';
+    }).join('')+'<div class="suggest-item" style="padding:6px 12px;cursor:pointer;font-size:13px;color:var(--text3)" data-custom="1">使用输入文本搜索</div>';
+    lensSuggest.style.display='block';
+    lensSuggest.querySelectorAll('.suggest-item').forEach(function(el){
+      el.addEventListener('click',function(){
+        var custom=el.getAttribute('data-custom');
+        if(custom){
+          lensSuggest.style.display='none';
+          doLensSearch(lensBodyInput.value.trim());
+        }else{
+          var brand=el.getAttribute('data-brand');
+          var label=el.getAttribute('data-label');
+          lensBodyInput.value=label;
+          lensSuggest.style.display='none';
+          doLensSearch(label);
+        }
+      });
+    });
+  }
+
+  function doLensSearch(input){
+    if(!input){lensList.innerHTML='<div class="lens-empty">请输入机身型号</div>';return;}
+    lensList.innerHTML='<div class="lens-empty">查询中…</div>';
+    fetch('/api/lenses/smart',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:input,budget:99999})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.suggestions&&d.suggestions.length&&(!d.lenses||!d.lenses.length)){
+        lensList.innerHTML='<div class="lens-empty" style="color:var(--text2)">'+d.note+'</div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;justify-content:center">'+
+          d.suggestions.map(function(s){return '<button class="chip-suggest" data-body="'+s.model+'" style="padding:4px 12px;border:1px solid var(--border);border-radius:999px;font-size:12px;background:var(--accent-l);color:var(--accent);cursor:pointer;font-family:inherit">'+s.brand+' '+s.model+'</button>';}).join('')+
+          '</div>';
+        document.querySelectorAll('.chip-suggest').forEach(function(el){
+          el.addEventListener('click',function(){
+            doLensSearch(el.getAttribute('data-body'));
+          });
+        });
+        return;
+      }
+      if(d.lenses&&d.lenses.length){
+        var header=d.displayName?'<div style="font-size:12px;color:var(--text3);margin-bottom:8px">为 <strong>'+d.displayName+'</strong> 推荐镜头</div>':'';
+        lensList.innerHTML=header+d.lenses.map(function(l){
+          return '<div class="lens-card"><div class="lm">'+l.brand+' '+l.model+' <span style="font-weight:400;font-size:11px;color:var(--text2)">'+l.mount+'·'+l.aperture+'</span></div><div class="ld">'+l.desc+' · '+l.focal+'</div><div class="lp">¥'+l.price.toLocaleString()+' <span style="font-weight:400;font-size:11px;color:var(--text2)">二手价</span></div></div>';
+        }).join('');
+      }else{
+        lensList.innerHTML='<div class="lens-empty">未找到匹配的镜头，试试其他型号</div>';
+      }
+    })
+    .catch(function(){
+      lensList.innerHTML='<div class="lens-empty">查询失败</div>';
+    });
+  }
+
+  if(lensBodyInput){
+    lensBodyInput.addEventListener('input',function(){
+      clearTimeout(suggestTimer);
+      var val=this.value.trim();
+      if(!val){lensSuggest.style.display='none';return;}
+      suggestTimer=setTimeout(function(){
+        showSuggest(filterCandidates(val));
+      },150);
+    });
+    lensBodyInput.addEventListener('blur',function(){
+      setTimeout(function(){if(lensSuggest)lensSuggest.style.display='none';},200);
+    });
+    lensBodyInput.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();lensSuggest.style.display='none';doLensSearch(this.value.trim());}
+    });
+  }
+  if(lensSearchBtn){
+    lensSearchBtn.addEventListener('click',function(){
+      lensSuggest.style.display='none';
+      doLensSearch(lensBodyInput?lensBodyInput.value.trim():'');
+    });
+  }// Init - 加载初始推荐
+  (async function(){
+    if (loading) loading.classList.add('show');
+    try{
+      var r=await fetch('/api/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({budget:8000,description:'',brands:[],types:[],sensors:[],scenarios:[]})});
+      var d=await r.json();
+      if(d.fallback&&notice){notice.textContent='使用本地行情数据';notice.classList.add('show');}
+      if(d.cameras){render(d.cameras);if(results)results.classList.add('show');}
+    }catch(e){}
+    finally{if(loading)loading.classList.remove('show');}
+  })();
+});
+
+function copyWechat(){navigator.clipboard.writeText('BABA-MCY').then(function(){var b=document.querySelector('.ad-copy');if(b){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},2000);}});}
+</script></body></html>
+
