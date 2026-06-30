@@ -1,0 +1,6 @@
+.env
+node_modules/
+search-history.json
+store-items.json
+error.log
+server.log
